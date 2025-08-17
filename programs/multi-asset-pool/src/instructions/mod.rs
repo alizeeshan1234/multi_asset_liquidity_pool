@@ -15,3 +15,9 @@ pub use init_swap::*;
 
 pub mod process_swap;
 pub use process_swap::*;
+
+pub mod init_pool_price_info;
+pub use init_pool_price_info::*;
+
+pub mod fetch_pool_prices;
+pub use fetch_pool_prices::*;

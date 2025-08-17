@@ -10,7 +10,18 @@ anchor.setProvider(provider);
 
 const program = anchor.workspace.multiAssetPool as Program<MultiAssetPool>;
 
-const POOL_ID = new anchor.BN(237);
+const DEVNET_PRICE_FEED_IDS = {
+  SOL_USD: "J83w4HKfqxwcq3BEMMkPFSppX3gqekLyLJBexebFVkix",  // SOL/USD devnet
+  BTC_USD: "HovQMDrbAgAYPCmHVSrezcSmkMtXSSUsLDFANExrZh2J",  // BTC/USD devnet  
+  ETH_USD: "EdVCmQ9FSPcVe5YySXDPCRmc8aDQLKJ9xvYBMZPie1Vw",  // ETH/USD devnet
+  USDC_USD: "5SSkXsEKQepHHAewytPVwdej4epN1nxgLVM84L4KXgy7" // USDC/USD devnet
+};
+
+function getPriceFeedAccount(feedId: string): PublicKey {
+  return new PublicKey(feedId);
+}
+
+const POOL_ID = new anchor.BN(444);
 let mintA: PublicKey;
 let mintB: PublicKey;
 let mintC: PublicKey;
@@ -35,6 +46,12 @@ let providerWantedMintAta: PublicKey;
 
 let swapAccountInfo: PublicKey;
 let swapVaultFee: PublicKey;
+
+let priceFeedA: PublicKey;
+let priceFeedB: PublicKey;
+let priceFeedC: PublicKey;
+let priceFeedD: PublicKey;
+let poolPriceInfoAccount: PublicKey;
 
 before(async () => {
   mintA = await createMint (
@@ -167,6 +184,17 @@ before(async () => {
   );
 
   providerWantedMintAta = providerWantedMintBAtaAccount.address;
+
+  // Use devnet price feeds
+  priceFeedA = getPriceFeedAccount(DEVNET_PRICE_FEED_IDS.SOL_USD);
+  priceFeedB = getPriceFeedAccount(DEVNET_PRICE_FEED_IDS.BTC_USD);
+  priceFeedC = getPriceFeedAccount(DEVNET_PRICE_FEED_IDS.ETH_USD);
+  priceFeedD = getPriceFeedAccount(DEVNET_PRICE_FEED_IDS.USDC_USD);
+
+  [poolPriceInfoAccount] = PublicKey.findProgramAddressSync(
+    [Buffer.from("pool_price_info"), multiAssetPoolAccount.toBuffer()],
+    program.programId
+  );
 
 })
 
@@ -386,5 +414,43 @@ describe("multi-asset-pool", () => {
     }).signers([provider.wallet.payer]).rpc();
 
     console.log(`Transction Signature: ${tx}`);
+  });
+
+  it("Initialize Pool Price", async () => {
+    const pyhtPriceFeeds = [
+      priceFeedA,
+      priceFeedB,
+      priceFeedC,
+      priceFeedD,
+    ]
+    const tx = await program.methods.initializePoolPriceInfo(POOL_ID, pyhtPriceFeeds).accountsPartial({
+      admin: provider.wallet.publicKey,
+      multiAssetPoolAccount,
+      poolPriceInfo: poolPriceInfoAccount,
+      systemProgram: SystemProgram.programId,
+    }).signers([provider.wallet.payer]).rpc();
+
+    console.log(`Transction Signature: ${tx}`);
+  });
+
+  it("Fetch Pool Prices", async () => {
+    const tx = await program.methods.fetchPoolPrices(POOL_ID).accountsPartial({
+      user: provider.wallet.publicKey,
+      authority: provider.wallet.publicKey,
+      multiAssetPoolAccount,
+      poolPriceInfo: poolPriceInfoAccount,
+      lpMint,
+      pythPriceFeedA: priceFeedA,
+      pythPriceFeedB: priceFeedB,
+      pythPriceFeedC: priceFeedC,
+      pythPriceFeedD: priceFeedD,
+      tokenVaultA,
+      tokenVaultB,
+      tokenVaultC,
+      tokenVaultD,
+      systemProgram: SystemProgram.programId
+    }).signers([provider.wallet.payer]).rpc();
+
+    console.log(`Transaction Signature: ${tx}`);
   })
 });

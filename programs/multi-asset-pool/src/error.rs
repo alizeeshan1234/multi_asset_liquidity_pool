@@ -25,5 +25,11 @@ pub enum ErrorCode {
 
     EmptyVault,
 
-    InvalidAuthority
+    InvalidAuthority,
+
+    InvalidPriceFeed,
+
+    InvalidPriceData,
+
+    PriceTooOld,
 }

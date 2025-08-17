@@ -9,7 +9,7 @@ pub use constants::*;
 pub use instructions::*;
 pub use state::*;
 
-declare_id!("HEefGu7vKqDKiDfrSvmHJheDyax8CkVKQH6Def887uG1");
+declare_id!("BMhjxWXiLaNfThha6Xa2jZtqAU6ru7SM3SLTzn7WfWFj");
 
 #[program]
 pub mod multi_asset_pool {
@@ -37,5 +37,13 @@ pub mod multi_asset_pool {
 
     pub fn swap_tokens(ctx: Context<SwapTokens>, pool_id: u64) -> Result<()> {
         instructions::process_swap_tokens(ctx, pool_id)
+    }
+
+    pub fn initialize_pool_price_info(ctx: Context<InitializePoolPriceInfo>, pool_id: u64, pyth_price_feeds: Vec<Pubkey>) -> Result<()> {
+        instructions::init_pool_price_info(ctx, pool_id, pyth_price_feeds)
+    }
+
+    pub fn fetch_pool_prices(ctx: Context<FetchPoolPrices>, pool_id: u64) -> Result<()> {
+        instructions::fetch_pool_prices(ctx, pool_id)
     }
 }

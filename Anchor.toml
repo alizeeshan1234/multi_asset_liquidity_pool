@@ -6,7 +6,7 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-multi_asset_pool = "HEefGu7vKqDKiDfrSvmHJheDyax8CkVKQH6Def887uG1"
+multi_asset_pool = "BMhjxWXiLaNfThha6Xa2jZtqAU6ru7SM3SLTzn7WfWFj"
 
 [registry]
 url = "https://api.apr.dev"

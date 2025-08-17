@@ -6,3 +6,6 @@ pub use liquidity_provider::*;
 
 pub mod swap;
 pub use swap::*;
+
+pub mod pool_price_info;
+pub use pool_price_info::*;

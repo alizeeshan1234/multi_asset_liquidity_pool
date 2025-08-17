@@ -23,6 +23,8 @@ custom-panic = []
 [dependencies]
 anchor-lang = {version = "0.31.1" ,features = ["init-if-needed"]}
 anchor-spl = "0.31.1"
+pyth-sdk-solana = "0.10.6"
+pyth-solana-receiver-sdk = "0.6.1"
 
 
 [lints.rust]
